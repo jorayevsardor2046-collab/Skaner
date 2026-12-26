@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shtrix-kod skaneri</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>
+body{margin:0;padding:12px;font:18px system-ui,sans-serif;text-align:center;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111)}
+button{font:inherit;padding:16px;width:100%;border:0;border-radius:10px;background:#0f6b4a;color:#fff}
+#kamera{margin-top:12px}
+</style>
+</head>
+<body>
+<button id="boshla">📷 Kamerani yoqish</button>
+<div id="kamera"></div>
+<p id="holat"></p>
+<script>
+const tg = window.Telegram.WebApp, holat = document.getElementById("holat");
+tg.ready(); tg.expand();
+document.getElementById("boshla").onclick = async e => {
+  e.target.hidden = true;
+  const ovoz = new (window.AudioContext || window.webkitAudioContext)();
+  const bip = () => {
+    const o = ovoz.createOscillator();
+    o.frequency.value = 1500; o.connect(ovoz.destination);
+    o.start(); o.stop(ovoz.currentTime + 0.18);
+  };
+  const s = new Html5Qrcode("kamera", { formatsToSupport: [
+    Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+    Html5QrcodeSupportedFormats.UPC_A] });
+  let topildi = false;
+  try {
+    await s.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 140 } }, kod => {
+      if (topildi) return;
+      topildi = true;
+      bip(); if (navigator.vibrate) navigator.vibrate(150);
+      holat.textContent = "✅ " + kod;
+      setTimeout(() => tg.sendData(kod), 400);
+    });
+  } catch (x) {
+    e.target.hidden = false;
+    holat.textContent = "Kamera ochilmadi. Telegramga kamera ruxsatini bering.";
+  }
+};
+</script>
+</body>
+</html>
