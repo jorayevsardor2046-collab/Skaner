@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skaner</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<body style="margin:0;font-family:sans-serif;text-align:center">
+<p id="x">Shtrix kodni kameraga tuting</p>
+<div id="k"></div>
+<script>
+Telegram.WebApp.expand();
+let tayyor = false;
+const s = new Html5Qrcode("k");
+s.start({facingMode: "environment"}, {fps: 10, qrbox: {width: 280, height: 160}}, kod => {
+  if (tayyor) return;
+  tayyor = true;
+  Telegram.WebApp.sendData(kod);
+}).catch(e => document.getElementById("x").textContent = "Kamera ochilmadi: " + e);
+</script>
